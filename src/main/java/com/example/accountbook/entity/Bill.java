@@ -13,6 +13,8 @@ public class Bill {
     private BigDecimal amount;
     private String type;
     private String remark;
+    private String paymentMethod;
+    private String tags;
     private LocalDateTime billTime;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
@@ -63,6 +65,22 @@ public class Bill {
 
     public void setRemark(String remark) {
         this.remark = remark;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getTags() {
+        return tags;
+    }
+
+    public void setTags(String tags) {
+        this.tags = tags;
     }
 
     public LocalDateTime getBillTime() {

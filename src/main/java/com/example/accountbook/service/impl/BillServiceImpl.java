@@ -10,6 +10,11 @@ import com.example.accountbook.entity.Category;
 import com.example.accountbook.mapper.BillMapper;
 import com.example.accountbook.mapper.CategoryMapper;
 import com.example.accountbook.service.BillService;
+import com.example.accountbook.vo.BillVO;
+import com.example.accountbook.vo.PageVO;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 
@@ -25,20 +30,20 @@ public class BillServiceImpl implements BillService {
     }
 
     @Override
-    public Bill create(Long userId, BillRequest request) {
+    public BillVO create(Long userId, BillRequest request) {
         ensureCategoryMatches(userId, request);
 
         Bill bill = new Bill();
         fillBill(bill, userId, request);
         billMapper.insert(bill);
-        return bill;
+        return toVO(bill, loadCategoryMap(userId));
     }
 
     @Override
-    public Page<Bill> page(Long userId, BillQueryRequest request) {
+    public PageVO<BillVO> page(Long userId, BillQueryRequest request) {
         int pageNum = request.getPageNum() == null || request.getPageNum() < 1 ? 1 : request.getPageNum();
         int pageSize = request.getPageSize() == null || request.getPageSize() < 1 ? 10 : request.getPageSize();
-        pageSize = Math.min(pageSize, 100);
+        pageSize = Math.min(pageSize, 50);
 
         LambdaQueryWrapper<Bill> wrapper = new LambdaQueryWrapper<Bill>()
                 .eq(Bill::getUserId, userId)
@@ -58,21 +63,32 @@ public class BillServiceImpl implements BillService {
         if (StringUtils.hasText(request.getKeyword())) {
             wrapper.like(Bill::getRemark, request.getKeyword());
         }
-        return billMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        if (StringUtils.hasText(request.getPaymentMethod())) {
+            wrapper.eq(Bill::getPaymentMethod, request.getPaymentMethod());
+        }
+        if (StringUtils.hasText(request.getTags())) {
+            wrapper.like(Bill::getTags, request.getTags());
+        }
+        Page<Bill> page = billMapper.selectPage(new Page<>(pageNum, pageSize), wrapper);
+        Map<Long, Category> categoryMap = loadCategoryMap(userId);
+        List<BillVO> records = page.getRecords().stream()
+                .map(bill -> toVO(bill, categoryMap))
+                .collect(Collectors.toList());
+        return PageVO.from(page, records);
     }
 
     @Override
-    public Bill getDetail(Long userId, Long id) {
-        return getOwnedBill(userId, id);
+    public BillVO getDetail(Long userId, Long id) {
+        return toVO(getOwnedBill(userId, id), loadCategoryMap(userId));
     }
 
     @Override
-    public Bill update(Long userId, Long id, BillRequest request) {
+    public BillVO update(Long userId, Long id, BillRequest request) {
         Bill bill = getOwnedBill(userId, id);
         ensureCategoryMatches(userId, request);
         fillBill(bill, userId, request);
         billMapper.updateById(bill);
-        return bill;
+        return toVO(bill, loadCategoryMap(userId));
     }
 
     @Override
@@ -81,12 +97,22 @@ public class BillServiceImpl implements BillService {
         billMapper.deleteById(id);
     }
 
+    @Override
+    public void batchDelete(Long userId, List<Long> ids) {
+        for (Long id : ids) {
+            getOwnedBill(userId, id);
+        }
+        billMapper.deleteBatchIds(ids);
+    }
+
     private void fillBill(Bill bill, Long userId, BillRequest request) {
         bill.setUserId(userId);
         bill.setCategoryId(request.getCategoryId());
         bill.setAmount(request.getAmount());
         bill.setType(request.getType().name());
         bill.setRemark(request.getRemark());
+        bill.setPaymentMethod(request.getPaymentMethod());
+        bill.setTags(request.getTags());
         bill.setBillTime(request.getBillTime());
     }
 
@@ -103,12 +129,39 @@ public class BillServiceImpl implements BillService {
     private void ensureCategoryMatches(Long userId, BillRequest request) {
         Category category = categoryMapper.selectOne(new LambdaQueryWrapper<Category>()
                 .eq(Category::getId, request.getCategoryId())
-                .eq(Category::getUserId, userId));
+                .eq(Category::getUserId, userId)
+                .eq(Category::getEnabled, true));
         if (category == null) {
             throw new BizException("分类不存在");
         }
         if (!category.getType().equals(request.getType().name())) {
             throw new BizException("账单类型和分类类型不一致");
         }
+    }
+
+    private Map<Long, Category> loadCategoryMap(Long userId) {
+        return categoryMapper.selectList(new LambdaQueryWrapper<Category>()
+                        .eq(Category::getUserId, userId))
+                .stream()
+                .collect(Collectors.toMap(Category::getId, category -> category, (oldValue, newValue) -> oldValue));
+    }
+
+    private BillVO toVO(Bill bill, Map<Long, Category> categoryMap) {
+        Category category = categoryMap.get(bill.getCategoryId());
+        BillVO vo = new BillVO();
+        vo.setId(bill.getId());
+        vo.setCategoryId(bill.getCategoryId());
+        vo.setCategoryName(category == null ? "未知分类" : category.getName());
+        vo.setCategoryIcon(category == null ? "tag" : category.getIcon());
+        vo.setCategoryColor(category == null ? "#667085" : category.getColor());
+        vo.setAmount(bill.getAmount());
+        vo.setType(bill.getType());
+        vo.setRemark(bill.getRemark());
+        vo.setPaymentMethod(bill.getPaymentMethod());
+        vo.setTags(bill.getTags());
+        vo.setBillTime(bill.getBillTime());
+        vo.setCreateTime(bill.getCreateTime());
+        vo.setUpdateTime(bill.getUpdateTime());
+        return vo;
     }
 }

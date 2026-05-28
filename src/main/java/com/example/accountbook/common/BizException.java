@@ -5,7 +5,15 @@ public class BizException extends RuntimeException {
     private final Integer code;
 
     public BizException(String message) {
-        this(400, message);
+        this(ErrorCode.BUSINESS_ERROR.getCode(), message);
+    }
+
+    public BizException(ErrorCode errorCode) {
+        this(errorCode.getCode(), errorCode.getMessage());
+    }
+
+    public BizException(ErrorCode errorCode, String message) {
+        this(errorCode.getCode(), message);
     }
 
     public BizException(Integer code, String message) {

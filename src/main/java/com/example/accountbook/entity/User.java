@@ -10,6 +10,7 @@ public class User {
     private String username;
     private String password;
     private String nickname;
+    private Integer tokenVersion;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
@@ -43,6 +44,14 @@ public class User {
 
     public void setNickname(String nickname) {
         this.nickname = nickname;
+    }
+
+    public Integer getTokenVersion() {
+        return tokenVersion;
+    }
+
+    public void setTokenVersion(Integer tokenVersion) {
+        this.tokenVersion = tokenVersion;
     }
 
     public LocalDateTime getCreateTime() {

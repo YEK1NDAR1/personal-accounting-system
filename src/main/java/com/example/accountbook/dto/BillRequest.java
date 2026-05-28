@@ -19,6 +19,8 @@ public class BillRequest {
     private BillType type;
 
     private String remark;
+    private String paymentMethod;
+    private String tags;
 
     @NotNull(message = "账单时间不能为空")
     private LocalDateTime billTime;
@@ -53,6 +55,22 @@ public class BillRequest {
 
     public void setRemark(String remark) {
         this.remark = remark;
+    }
+
+    public String getPaymentMethod() {
+        return paymentMethod;
+    }
+
+    public void setPaymentMethod(String paymentMethod) {
+        this.paymentMethod = paymentMethod;
+    }
+
+    public String getTags() {
+        return tags;
+    }
+
+    public void setTags(String tags) {
+        this.tags = tags;
     }
 
     public LocalDateTime getBillTime() {

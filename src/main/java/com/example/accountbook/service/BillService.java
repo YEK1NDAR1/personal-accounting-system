@@ -1,19 +1,22 @@
 package com.example.accountbook.service;
 
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.example.accountbook.dto.BillQueryRequest;
 import com.example.accountbook.dto.BillRequest;
-import com.example.accountbook.entity.Bill;
+import com.example.accountbook.vo.BillVO;
+import com.example.accountbook.vo.PageVO;
+import java.util.List;
 
 public interface BillService {
 
-    Bill create(Long userId, BillRequest request);
+    BillVO create(Long userId, BillRequest request);
 
-    Page<Bill> page(Long userId, BillQueryRequest request);
+    PageVO<BillVO> page(Long userId, BillQueryRequest request);
 
-    Bill getDetail(Long userId, Long id);
+    BillVO getDetail(Long userId, Long id);
 
-    Bill update(Long userId, Long id, BillRequest request);
+    BillVO update(Long userId, Long id, BillRequest request);
 
     void delete(Long userId, Long id);
+
+    void batchDelete(Long userId, List<Long> ids);
 }

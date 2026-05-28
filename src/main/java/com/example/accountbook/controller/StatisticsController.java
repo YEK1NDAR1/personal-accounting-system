@@ -1,12 +1,13 @@
 package com.example.accountbook.controller;
 
 import com.example.accountbook.common.Result;
+import com.example.accountbook.security.AuthContext;
 import com.example.accountbook.service.StatisticsService;
 import com.example.accountbook.vo.CategoryStatisticsVO;
+import com.example.accountbook.vo.DailyStatisticsVO;
 import com.example.accountbook.vo.MonthlyStatisticsVO;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,16 +23,19 @@ public class StatisticsController {
     }
 
     @GetMapping("/monthly")
-    public Result<MonthlyStatisticsVO> monthly(@RequestHeader("X-User-Id") Long userId,
-                                               @RequestParam(required = false) Integer year,
+    public Result<MonthlyStatisticsVO> monthly(@RequestParam(required = false) Integer year,
                                                @RequestParam(required = false) Integer month) {
-        return Result.success(statisticsService.monthly(userId, year, month));
+        return Result.success(statisticsService.monthly(AuthContext.getUserId(), year, month));
     }
 
     @GetMapping("/category")
-    public Result<List<CategoryStatisticsVO>> category(@RequestHeader("X-User-Id") Long userId,
-                                                       @RequestParam(required = false) Integer year,
+    public Result<List<CategoryStatisticsVO>> category(@RequestParam(required = false) Integer year,
                                                        @RequestParam(required = false) Integer month) {
-        return Result.success(statisticsService.category(userId, year, month));
+        return Result.success(statisticsService.category(AuthContext.getUserId(), year, month));
+    }
+
+    @GetMapping("/trend")
+    public Result<List<DailyStatisticsVO>> trend(@RequestParam(required = false) Integer days) {
+        return Result.success(statisticsService.trend(AuthContext.getUserId(), days));
     }
 }

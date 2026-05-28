@@ -8,6 +8,7 @@ import com.example.accountbook.mapper.BillMapper;
 import com.example.accountbook.mapper.CategoryMapper;
 import com.example.accountbook.service.StatisticsService;
 import com.example.accountbook.vo.CategoryStatisticsVO;
+import com.example.accountbook.vo.DailyStatisticsVO;
 import com.example.accountbook.vo.MonthlyStatisticsVO;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -75,6 +77,39 @@ public class StatisticsServiceImpl implements StatisticsService {
         return result;
     }
 
+    @Override
+    public List<DailyStatisticsVO> trend(Long userId, Integer days) {
+        int targetDays = days == null || days < 1 ? 7 : Math.min(days, 30);
+        LocalDate startDate = LocalDate.now().minusDays(targetDays - 1L);
+        LocalDateTime start = startDate.atStartOfDay();
+        LocalDateTime end = LocalDate.now().plusDays(1).atStartOfDay();
+        List<Bill> bills = billMapper.selectList(new LambdaQueryWrapper<Bill>()
+                .eq(Bill::getUserId, userId)
+                .ge(Bill::getBillTime, start)
+                .lt(Bill::getBillTime, end));
+
+        Map<LocalDate, DailyBucket> bucketMap = new TreeMap<>();
+        for (int i = 0; i < targetDays; i++) {
+            bucketMap.put(startDate.plusDays(i), new DailyBucket());
+        }
+        for (Bill bill : bills) {
+            LocalDate date = bill.getBillTime().toLocalDate();
+            DailyBucket bucket = bucketMap.computeIfAbsent(date, key -> new DailyBucket());
+            if (BillType.income.name().equals(bill.getType())) {
+                bucket.income = bucket.income.add(bill.getAmount());
+            } else if (BillType.expense.name().equals(bill.getType())) {
+                bucket.expense = bucket.expense.add(bill.getAmount());
+            }
+        }
+
+        List<DailyStatisticsVO> result = new ArrayList<>();
+        for (Map.Entry<LocalDate, DailyBucket> entry : bucketMap.entrySet()) {
+            DailyBucket bucket = entry.getValue();
+            result.add(new DailyStatisticsVO(entry.getKey(), bucket.income, bucket.expense, bucket.income.subtract(bucket.expense)));
+        }
+        return result;
+    }
+
     private LambdaQueryWrapper<Bill> monthlyWrapper(Long userId, TimeRange range) {
         return new LambdaQueryWrapper<Bill>()
                 .eq(Bill::getUserId, userId)
@@ -93,5 +128,10 @@ public class StatisticsServiceImpl implements StatisticsService {
     }
 
     private record TimeRange(LocalDateTime start, LocalDateTime end) {
+    }
+
+    private static class DailyBucket {
+        private BigDecimal income = BigDecimal.ZERO;
+        private BigDecimal expense = BigDecimal.ZERO;
     }
 }

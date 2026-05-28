@@ -5,6 +5,8 @@ public class LoginVO {
     private Long userId;
     private String username;
     private String nickname;
+    private String token;
+    private Long expireAt;
 
     public LoginVO() {
     }
@@ -13,6 +15,14 @@ public class LoginVO {
         this.userId = userId;
         this.username = username;
         this.nickname = nickname;
+    }
+
+    public LoginVO(Long userId, String username, String nickname, String token, Long expireAt) {
+        this.userId = userId;
+        this.username = username;
+        this.nickname = nickname;
+        this.token = token;
+        this.expireAt = expireAt;
     }
 
     public Long getUserId() {
@@ -37,5 +47,21 @@ public class LoginVO {
 
     public void setNickname(String nickname) {
         this.nickname = nickname;
+    }
+
+    public String getToken() {
+        return token;
+    }
+
+    public void setToken(String token) {
+        this.token = token;
+    }
+
+    public Long getExpireAt() {
+        return expireAt;
+    }
+
+    public void setExpireAt(Long expireAt) {
+        this.expireAt = expireAt;
     }
 }

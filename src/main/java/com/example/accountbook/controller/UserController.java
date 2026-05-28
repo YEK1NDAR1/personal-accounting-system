@@ -5,6 +5,7 @@ import com.example.accountbook.dto.ChangePasswordRequest;
 import com.example.accountbook.dto.UserLoginRequest;
 import com.example.accountbook.dto.UserRegisterRequest;
 import com.example.accountbook.service.UserService;
+import com.example.accountbook.security.AuthContext;
 import com.example.accountbook.vo.LoginVO;
 import com.example.accountbook.vo.UserVO;
 import jakarta.validation.Valid;
@@ -12,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -37,14 +37,19 @@ public class UserController {
     }
 
     @GetMapping("/me")
-    public Result<UserVO> me(@RequestHeader("X-User-Id") Long userId) {
-        return Result.success(userService.getCurrentUser(userId));
+    public Result<UserVO> me() {
+        return Result.success(userService.getCurrentUser(AuthContext.getUserId()));
     }
 
     @PutMapping("/password")
-    public Result<Void> changePassword(@RequestHeader("X-User-Id") Long userId,
-                                       @Valid @RequestBody ChangePasswordRequest request) {
-        userService.changePassword(userId, request);
+    public Result<Void> changePassword(@Valid @RequestBody ChangePasswordRequest request) {
+        userService.changePassword(AuthContext.getUserId(), request);
+        return Result.success();
+    }
+
+    @PostMapping("/logout")
+    public Result<Void> logout() {
+        userService.logout(AuthContext.getUserId());
         return Result.success();
     }
 }

@@ -15,4 +15,6 @@ public interface UserService {
     UserVO getCurrentUser(Long userId);
 
     void changePassword(Long userId, ChangePasswordRequest request);
+
+    void logout(Long userId);
 }

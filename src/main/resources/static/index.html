@@ -75,11 +75,15 @@
                         <option value="income">收入</option>
                         <option value="expense">支出</option>
                     </select>
+                    <label class="check-label">
+                        <input id="includeDisabled" type="checkbox">
+                        显示已停用
+                    </label>
                     <button id="refreshCategoriesBtn" class="ghost-btn" type="button">刷新</button>
                 </div>
             </div>
 
-            <form id="categoryForm" class="entry-form">
+            <form id="categoryForm" class="entry-form category-form">
                 <label>分类名称
                     <input name="name" placeholder="例如：餐饮" required>
                 </label>
@@ -88,6 +92,22 @@
                         <option value="expense">支出</option>
                         <option value="income">收入</option>
                     </select>
+                </label>
+                <label>图标
+                    <select name="icon">
+                        <option value="tag">标签</option>
+                        <option value="wallet">钱包</option>
+                        <option value="utensils">餐饮</option>
+                        <option value="car">交通</option>
+                        <option value="book">学习</option>
+                        <option value="card">银行卡</option>
+                    </select>
+                </label>
+                <label>颜色
+                    <input name="color" type="color" value="#146c63">
+                </label>
+                <label>排序
+                    <input name="sortOrder" type="number" value="0" min="0">
                 </label>
                 <button id="categorySubmitBtn" class="primary-btn" type="submit">新增分类</button>
                 <button id="categoryCancelBtn" class="ghost-btn hidden" type="button">取消编辑</button>
@@ -100,7 +120,8 @@
                         <th>ID</th>
                         <th>名称</th>
                         <th>类型</th>
-                        <th>创建时间</th>
+                        <th>样式</th>
+                        <th>状态</th>
                         <th>操作</th>
                     </tr>
                     </thead>
@@ -115,7 +136,10 @@
                     <p class="eyebrow">Bill</p>
                     <h2>账单管理</h2>
                 </div>
-                <button id="refreshBillsBtn" class="ghost-btn" type="button">刷新账单</button>
+                <div class="inline-actions">
+                    <button id="batchDeleteBtn" class="danger-btn" type="button">批量删除</button>
+                    <button id="refreshBillsBtn" class="ghost-btn" type="button">刷新账单</button>
+                </div>
             </div>
 
             <form id="billForm" class="entry-form bill-form">
@@ -131,8 +155,20 @@
                 <label>分类
                     <select name="categoryId" required></select>
                 </label>
+                <label>支付方式
+                    <select name="paymentMethod">
+                        <option value="">未选择</option>
+                        <option value="cash">现金</option>
+                        <option value="wechat">微信</option>
+                        <option value="alipay">支付宝</option>
+                        <option value="bank_card">银行卡</option>
+                    </select>
+                </label>
                 <label>时间
                     <input name="billTime" type="datetime-local" required>
+                </label>
+                <label>标签
+                    <input name="tags" placeholder="例如：工作日, 午餐">
                 </label>
                 <label class="wide-field">备注
                     <input name="remark" placeholder="例如：午饭">
@@ -150,20 +186,37 @@
                 <select name="categoryId">
                     <option value="">全部分类</option>
                 </select>
+                <select name="paymentMethod">
+                    <option value="">全部支付方式</option>
+                    <option value="cash">现金</option>
+                    <option value="wechat">微信</option>
+                    <option value="alipay">支付宝</option>
+                    <option value="bank_card">银行卡</option>
+                </select>
+                <input name="tags" placeholder="搜索标签">
                 <input name="keyword" placeholder="搜索备注">
                 <input name="startTime" type="datetime-local" aria-label="开始时间">
                 <input name="endTime" type="datetime-local" aria-label="结束时间">
+                <select name="pageSize">
+                    <option value="10">每页 10 条</option>
+                    <option value="20">每页 20 条</option>
+                    <option value="50">每页 50 条</option>
+                </select>
                 <button class="secondary-btn" type="submit">查询</button>
+                <button id="resetBillQueryBtn" class="ghost-btn" type="button">重置</button>
             </form>
 
             <div class="table-wrap">
                 <table>
                     <thead>
                     <tr>
+                        <th><input id="selectAllBills" type="checkbox" aria-label="全选账单"></th>
                         <th>ID</th>
                         <th>金额</th>
                         <th>类型</th>
                         <th>分类</th>
+                        <th>支付方式</th>
+                        <th>标签</th>
                         <th>备注</th>
                         <th>账单时间</th>
                         <th>操作</th>
@@ -171,6 +224,14 @@
                     </thead>
                     <tbody id="billTable"></tbody>
                 </table>
+            </div>
+
+            <div class="pager">
+                <span id="billPagerText">共 0 条</span>
+                <div>
+                    <button id="prevPageBtn" class="ghost-btn" type="button">上一页</button>
+                    <button id="nextPageBtn" class="ghost-btn" type="button">下一页</button>
+                </div>
             </div>
         </section>
 
@@ -200,6 +261,14 @@
                     <span>结余</span>
                     <strong id="balanceTotal">0.00</strong>
                 </article>
+            </div>
+
+            <div class="chart-panel">
+                <div class="panel-head compact">
+                    <h3>近 7 天收支趋势</h3>
+                    <button id="refreshTrendBtn" class="ghost-btn" type="button">刷新趋势</button>
+                </div>
+                <canvas id="trendChart" width="900" height="260"></canvas>
             </div>
 
             <div class="stats-list" id="categoryStats"></div>

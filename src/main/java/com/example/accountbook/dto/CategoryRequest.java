@@ -12,6 +12,10 @@ public class CategoryRequest {
     @NotNull(message = "分类类型不能为空")
     private BillType type;
 
+    private String icon;
+    private String color;
+    private Integer sortOrder;
+
     public String getName() {
         return name;
     }
@@ -26,5 +30,29 @@ public class CategoryRequest {
 
     public void setType(BillType type) {
         this.type = type;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
+
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
     }
 }

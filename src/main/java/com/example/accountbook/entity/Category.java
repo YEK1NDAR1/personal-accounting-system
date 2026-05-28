@@ -10,6 +10,11 @@ public class Category {
     private Long userId;
     private String name;
     private String type;
+    private String icon;
+    private String color;
+    private Integer sortOrder;
+    private Boolean systemDefault;
+    private Boolean enabled;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 
@@ -43,6 +48,46 @@ public class Category {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getIcon() {
+        return icon;
+    }
+
+    public void setIcon(String icon) {
+        this.icon = icon;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public void setColor(String color) {
+        this.color = color;
+    }
+
+    public Integer getSortOrder() {
+        return sortOrder;
+    }
+
+    public void setSortOrder(Integer sortOrder) {
+        this.sortOrder = sortOrder;
+    }
+
+    public Boolean getSystemDefault() {
+        return systemDefault;
+    }
+
+    public void setSystemDefault(Boolean systemDefault) {
+        this.systemDefault = systemDefault;
+    }
+
+    public Boolean getEnabled() {
+        return enabled;
+    }
+
+    public void setEnabled(Boolean enabled) {
+        this.enabled = enabled;
     }
 
     public LocalDateTime getCreateTime() {
